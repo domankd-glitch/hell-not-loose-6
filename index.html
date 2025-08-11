@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Hell Not Loose – Przewodnik Taktyczny</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+<style>
+  /* Moro tło */
+  body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background:
+      url('https://www.transparenttextures.com/patterns/military-gunny.png'),
+      #0b250f;
+    background-repeat: repeat;
+    color: #eee;
+    min-height: 100vh;
+  }
+
+  /* Czarny overlay */
+  #overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0, 0, 0, 0.75);
+    z-index: -1;
+  }
+
+  header {
+    text-align: center;
+    padding: 30px 15px;
+    background: rgba(0, 0, 0, 0.8);
+    border-bottom: 4px solid #4caf50;
+    box-shadow: 0 0 10px #4caf50;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 2.8em;
+    color: #a4d24f;
+    font-weight: 900;
+    text-shadow: 0 0 6px #94bf38;
+  }
+  header p {
+    margin: 5px 0 0;
+    font-style: italic;
+    color: #c1e176;
+  }
+
+  main {
+    max-width: 1100px;
+    margin: 30px auto 60px;
+    padding: 0 20px;
+  }
+
+  /* Nawigacja map */
+  #mapList {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    justify-content: center;
+    margin-bottom: 40px;
+  }
+  .map-card {
+    background: rgba(0, 0, 0, 0.75);
+    border: 2px solid #3a661a;
+    border-radius: 12px;
+    width: 220px;
+    cursor: pointer;
+    transition: border-color 0.3s ease;
+    box-shadow: 0 0 8px #476f23;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .map-card:hover {
+    border-color: #a4d24f;
+    box-shadow: 0 0 15px #a4d24f;
+  }
+  .map-card img {
+    width: 100%;
+    height: 130px;
+    object-fit: cover;
+  }
+  .map-card .map-name {
+    text-align: center;
+    font-size: 1.3em;
+    font-weight: 700;
+    color: #9ccc65;
+    padding: 12px 6px;
+  }
+
+  /* Widok mapy szczegółowo */
+  #mapDetails {
+    background: rgba(10, 30, 10, 0.9);
+    border-radius: 14px;
+    box-shadow: 0 0 12px #619e1e;
+    padding: 20px 25px;
+    max-width: 900px;
+    margin: 0 auto 50px;
+    display: none;
+  }
+  #mapDetails.active {
+    display: block;
+  }
+  #mapDetails h2 {
+    font-size: 2em;
+    color: #c6e96e;
+    margin-bottom: 15px;
+    text-align: center;
+  }
+  #mapDetails img.map-tactical {
+    max-width: 100%;
+    border-radius: 8px;
+    border: 2px solid #8dbc45;
+    margin-bottom: 20px;
+    box-shadow: 0 0 10px #7aa927;
+  }
+
+  /* Zakładki taktyk */
+  .tabs {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-bottom: 15px;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    background: #2e4d07;
+    border: none;
+    border-radius: 6px;
+    padding: 10px 18px;
+    color: #c6e96e;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.3s ease;
+    box-shadow: 0 0 5px #548c00;
+    flex: 1 1 130px;
+    text-align: center;
+  }
+  .tab-btn.active,
+  .tab-btn:hover {
+    background: #a4d24f;
+    color: #142a02;
+    box-shadow: 0 0 12px #a4d24f;
+  }
+
+  /* Zawartość zakładek */
+  .tab-content {
+    background: #163700;
+    border-radius: 10px;
+    padding: 20px 25px;
+    color: #e4f1bc;
+    max-height: 500px;
+    overflow-y: auto;
+    box-shadow: inset 0 0 15px #4a6f00;
+  }
+  .tab-content h3 {
+    margin-top: 0;
+    color: #b9d248;
+  }
+  .tab-content ul {
+    list-style: none;
+    padding-left: 0;
+  }
+  .tab-content ul li {
+    margin-bottom: 10px;
+    line-height: 1.3;
+  }
+  .tab-content p {
+    line-height: 1.5;
+  }
+
+  /* Kampy */
+  #campsList {
+    margin-top: 20px;
+  }
+  .camp-item {
+    background: #2a4a00;
+    border: 1.8px solid #7fa822;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 12px 14px;
+  }
+  .camp-item img {
+    width: 72px;
+    height: 50px;
+    object-fit: cover;
+    border-radius: 5px;
+    border: 1.5px solid #a9d158;
+  }
+  .camp-info {
+    flex: 1;
+  }
+  .camp-info strong {
+    font-weight: 700;
+    color: #d4e887;
+  }
+  .camp-info p {
+    margin: 5px 0 0;
+  }
+
+  /* Formularz dodawania kampów */
+  form#campForm {
+    background: #1b3500;
+    padding: 20px 25px;
+    border-radius: 12px;
+    max-width: 600px;
+    margin: 30px auto 60px;
+    box-shadow: 0 0 10px #5c8100;
+  }
+  form#campForm label {
+    font-weight: 600;
+    margin-top: 10px;
+    display: block;
+    color: #b8db5e;
+  }
+  form#campForm input[type="text"],
+  form#campForm textarea,
+  form#campForm select {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: none;
+    margin-top: 5px;
+    font-size: 1em;
+  }
+  form#campForm textarea {
+    resize: vertical;
+  }
+  form#campForm input[type="file"] {
+    margin-top: 10px;
+    color: #d8e5a7;
+  }
+  form#campForm button {
+    margin-top: 15px;
+    background: #4caf50;
+    border: none;
+    padding: 12px 20px;
+    color: #142a02;
+    font-weight: 700;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.3s ease;
+  }
+  form#campForm button:hover {
+    background: #6cc53b;
+  }
+
+  /* Podgląd miniaturki */
+  #campImagePreview {
+    margin-top: 15px;
+    max-width: 150px;
+    border-radius: 8px;
+    border: 1.8px solid #7fa822;
+    display: none;
+  }
+
+  /* Ikony i style inline dla treści */
+  .icon {
+    color: #a4d24f;
+    margin-right: 6px;
+  }
+
+  /* Scrollbar dla sekcji taktyk */
+  .tab-content::-webkit-scrollbar {
+    width: 8px;
+  }
+  .tab-content::-webkit-scrollbar-thumb {
+    background-color: #94bf38;
+    border-radius: 4px;
+  }
+
+  /* Responsywność */
+  @media (max-width: 720px) {
+    #mapList {
+      justify-content: center;
+    }
+    .map-card {
+      width: 90%;
+    }
+    #mapDetails {
+      max-width: 95%;
+      padding: 15px 15px;
+    }
+    .tabs {
+      flex-direction: column;
+      gap: 8px;
+    }
+    .tab-btn {
+      flex: 1 1 auto;
+    }
+  }
+</style>
+</head>
+<body>
+<div id="overlay"></div>
+<header>
+  <h1>Hell Not Loose – Przewodnik Taktyczny</h1>
+  <p>Taktyki, role, loadouty i mapy – wszystko, co musisz wiedzieć</p>
+</header>
+
+<main>
+  <section id="mapList">
+    <!-- Karty map zostaną dodane przez JS -->
+  </section>
+
+  <section id="mapDetails">
+    <h2 id="mapTitle"></h2>
+    <img id="mapTacticalImage" class="map-tactical" src="" alt="Mapa taktyczna" />
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="attack">Atak</button>
+      <button class="tab-btn" data-tab="defense">Obrona</button>
+      <button class="tab-btn" data-tab="loadouts">Loadouty</button>
+      <button class="tab-btn" data-tab="roles">Role klas</button>
+      <button class="tab-btn" data-tab="tips">Porady graczy</button>
+      <button class="tab-btn" data-tab="hotspots">Gorące miejsca</button>
+      <button class="tab-btn" data-tab="camps">Kampy graczy</button>
+    </div>
+
+    <div id="attack" class="tab-content active">
+      <!-- Taktyka ataku -->
+    </div>
+    <div id="defense" class="tab-content">
+      <!-- Taktyka obrony -->
+    </div>
+    <div id="loadouts" class="tab-content">
+      <!-- Loadouty -->
+    </div>
+    <div id="roles" class="tab-content">
+      <!-- Role klas -->
+    </div>
+    <div id="tips" class="tab-content">
+      <!-- Porady graczy -->
+    </div>
+    <div id="hotspots" class="tab-content">
+      <!-- Miejsca strategiczne -->
+    </div>
+    <div id="camps" class="tab-content">
+      <div id="campsList">
+        <!-- Lista kampów -->
+      </div>
+      <form id="campForm">
+        <h3>Dodaj własny kamp/taktykę</h3>
+        <label for="campMap">Mapa:</label>
+        <select id="campMap" required>
+          <!-- Opcje dodane przez JS -->
+        </select>
+        <label for="campTitle">Nazwa kampu:</label>
+        <input type="text" id="campTitle" placeholder="Nazwa kampu" required />
+        <label for="campDesc">Opis taktyki:</label>
+        <textarea id="campDesc" rows="4" placeholder="Opisz swój kamp..." required></textarea>
+        <label for="campImage">Miniaturka (URL lub plik lokalny):</label>
+        <input type="text" id="campImage" placeholder="URL miniaturki (opcjonalne)" />
+        <button type="submit">Dodaj kamp</button>
+      </form>
+    </div>
+  </section>
+</main>
+
+<script>
+  // Przykładowe dane map (możesz dodać więcej i podmienić obrazki)
+  const maps = [
+    {
+      id: 'map1',
+      name: 'Forest Crossing',
+      image: 'https://cdn.pixabay.com/photo/2016/11/29/09/32/forest-1867958_1280.jpg',
+      tacticalImage: 'https://cdn.pixabay.com/photo/2017/02/12/16/36/map-2051803_1280.jpg',
+      attack: `
+        <h3>Strategia ataku</h3>
+        <ul>
+          <li>Użyj osłony drzew na lewym skrzydle, aby podejść niezauważenie.</li>
+          <li>Wysyłaj zwiadowców do zdobywania informacji o obronie wroga.</li>
+          <li>Atakuj falami po 3-5 osób, korzystając z wsparcia czołgu na osi centralnej.</li>
+          <li>Współpracuj z artylerią, by zmiękczyć obronę przeciwnika przed natarciem.</li>
+        </ul>
+      `,
+      defense: `
+        <h3>Strategia obrony</h3>
+        <ul>
+          <li>Zajmij wysokie punkty obserwacyjne, szczególnie wzgórza na prawej flance.</li>
+          <li>Rozstaw pola minowe i zapory w wąskich przejściach.</li>
+          <li>Ustaw drużyny strzelców i snajperów do eliminacji zwiadu.</li>
+          <li>Zachowaj rezerwę i kontratakuj przy użyciu zwiadu i medyków.</li>
+        </ul>
+      `,
+      loadouts: `
+        <h3>Najlepsze loadouty</h3>
+        <ul>
+          <li><strong>Rifleman:</strong> Karabin automatyczny z tłumikiem, granaty dymne, apteczka.</li>
+          <li><strong>Scout:</strong> Karabin snajperski, noktowizor, miny pułapki.</li>
+          <li><strong>Commander:</strong> Radio do wezwania wsparcia, granaty ofensywne.</li>
+          <li><strong>Armor:</strong> Czołg lekki z działem przeciwpancernym, amunicja zapasowa.</li>
+        </ul>
+      `,
+      roles: `
+        <h3>Role klas</h3>
+        <ul>
+          <li><strong>Commander:</strong> Koordynuje działania drużyny, wyznacza cele i wezwania wsparcia.</li>
+          <li><strong>Rifleman:</strong> Podstawowy żołnierz, uniwersalny w ataku i obronie.</li>
+          <li><strong>Scout:</strong> Zwiadowca, zdobywa info i eliminuje cele na dystans.</li>
+          <li><strong>Medic:</strong> Leczy rannych i ożywia upadłych sojuszników.</li>
+          <li><strong>Support:</strong> Dostarcza amunicję i wsparcie ogniowe.</li>
+          <li><strong>Armor:</strong> Obsługuje pojazdy i zapewnia siłę ognia ciężką bronią.</li>
+          <li><strong>Artillery:</strong> Wzywa wsparcie artyleryjskie, likwiduje skupiska wroga.</li>
+        </ul>
+      `,
+      tips: `
+        <h3>Porady od graczy</h3>
+        <p><em>„Spróbuj najpierw zdobyć przewagę na lewym skrzydle, a potem ruszaj w centrum.”</em></p>
+        <p><em>„W obronie kluczowa jest współpraca zwiadu i medyków – nie rozdzielaj ich!”</em></p>
+        <p><em>„Czołg może zmienić losy bitwy, ale potrzebuje osłony piechoty.”em></p>
+      `,
+      hotspots: `
+        <h3>Gorące miejsca na mapie</h3>
+        <ul>
+          <li>Punkt kontrolny Alpha – intensywne walki o dominację.</li>
+          <li>Wzgórze na południu – strategiczny punkt widokowy.</li>
+          <li>Wąski most – naturalna bariera, którą warto utrzymać.</li>
+        </ul>
+      `,
+      camps: [
+        {
+          title: 'Zasadzka na moście',
+          desc: 'Mała grupa czeka na przeciwników na wąskim moście, wykorzystując granaty i snajperów.',
+          image: 'https://cdn.pixabay.com/photo/2016/11/29/09/32/forest-1867958_1280.jpg'
+        }
+      ]
+    },
+    // Dodaj kolejne mapy analogicznie
+  ];
+
+  const mapList = document.getElementById('mapList');
+  const mapDetails = document.getElementById('mapDetails');
+  const mapTitle = document.getElementById('mapTitle');
+  const mapTacticalImage = document.getElementById('mapTacticalImage');
+  const tabs = document.querySelectorAll('.tab-btn');
+  const tabContents = document.querySelectorAll('.tab-content');
+
+  const campsList = document.getElementById('campsList');
+  const campForm = document.getElementById('campForm');
+  const campMapSelect = document.getElementById('campMap');
+
+  // Funkcja do przełączania zakładek
+  function switchTab(tabName) {
+    tabs.forEach(t => t.classList.remove('active'));
+    tabContents.forEach(c => c.classList.remove('active'));
+    document.querySelector(`.tab-btn[data-tab="${tabName}"]`).classList.add('active');
+    document.getElementById(tabName).classList.add('active');
+  }
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      switchTab(tab.dataset.tab);
+    });
+  });
+
+  // Załaduj karty map
+  function loadMapCards() {
+    maps.forEach(map => {
+      const card = document.createElement('div');
+      card.className = 'map-card';
+      card.innerHTML = `
+        <img src="${map.image}" alt="Zdjęcie mapy ${map.name}" />
+        <div class="map-name">${map.name}</div>
+      `;
+      card.addEventListener('click', () => {
+        showMapDetails(map.id);
+      });
+      mapList.appendChild(card);
+
+      // Dodaj mapę do selecta w formularzu
+      const option = document.createElement('option');
+      option.value = map.id;
+      option.textContent = map.name;
+      campMapSelect.appendChild(option);
+    });
+  }
+
+  // Pokaż szczegóły mapy
+  function showMapDetails(mapId) {
+    const map = maps.find(m => m.id === mapId);
+    if (!map) return;
+    mapTitle.textContent = map.name;
+    mapTacticalImage.src = map.tacticalImage;
+    mapTacticalImage.alt = `Mapa taktyczna ${map.name}`;
+
+    document.getElementById('attack').innerHTML = map.attack;
+    document.getElementById('defense').innerHTML = map.defense;
+    document.getElementById('loadouts').innerHTML = map.loadouts;
+    document.getElementById('roles').innerHTML = map.roles;
+    document.getElementById('tips').innerHTML = map.tips;
+    document.getElementById('hotspots').innerHTML = map.hotspots;
+
+    renderCamps(mapId);
+
+    mapDetails.classList.add('active');
+    switchTab('attack');
+  }
+
+  // Renderowanie kampów dla mapy
+  function renderCamps(mapId) {
+    campsList.innerHTML = '';
+    const map = maps.find(m => m.id === mapId);
+    if (!map || !map.camps) return;
+
+    map.camps.forEach(camp => {
+      const div = document.createElement('div');
+      div.className = 'camp-item';
+      div.innerHTML = `
+        <img src="${camp.image || ''}" alt="Miniaturka kampu" />
+        <div class="camp-info">
+          <strong>${camp.title}</strong>
+          <p>${camp.desc}</p>
+        </div>
+      `;
+      campsList.appendChild(div);
+    });
+  }
+
+  // Dodawanie kampów z formularza
+  campForm.addEventListener('submit', e => {
+    e.preventDefault();
+    const mapId = campMapSelect.value;
+    const title = document.getElementById('campTitle').value.trim();
+    const desc = document.getElementById('campDesc').value.trim();
+    const image = document.getElementById('campImage').value.trim();
+
+    if (!mapId || !title || !desc) return alert('Wypełnij wszystkie wymagane pola.');
+
+    const map = maps.find(m => m.id === mapId);
+    if (!map.camps) map.camps = [];
+
+    const newCamp = { title, desc, image };
+    map.camps.push(newCamp);
+
+    // Zapisz do localStorage
+    saveCampsToStorage();
+
+    if (mapId === mapDetails.classList.contains('active') ? mapId : '') {
+      renderCamps(mapId);
+    }
+
+    campForm.reset();
+    alert('Kamp został dodany!');
+  });
+
+  // Lokalny zapis kampów w localStorage
+  function saveCampsToStorage() {
+    const campsData = {};
+    maps.forEach(m => {
+      campsData[m.id] = m.camps || [];
+    });
+    localStorage.setItem('hellNotLooseCamps', JSON.stringify(campsData));
+  }
+  function loadCampsFromStorage() {
+    const saved = localStorage.getItem('hellNotLooseCamps');
+    if (!saved) return;
+    const campsData = JSON.parse(saved);
+    maps.forEach(m => {
+      if (campsData[m.id]) m.camps = campsData[m.id];
+    });
+  }
+
+  // Inicjuj
+  loadCampsFromStorage();
+  loadMapCards();
+</script>
+
+</body>
+</html>
